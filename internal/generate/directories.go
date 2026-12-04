@@ -34,6 +34,7 @@ import (
 	"github.com/protobom/protobom/pkg/sbom"
 	"github.com/sirupsen/logrus"
 	"golang.org/x/mod/modfile"
+	"golang.org/x/mod/module"
 	"golang.org/x/mod/semver"
 )
 
@@ -219,6 +220,12 @@ type goModuleVersions struct {
 	// module providing a package to its build at the selected version.
 	pruned bool
 
+	// required maps each module path the main module's go.mod requires,
+	// directly or "// indirect", to the required version, with replace
+	// directives applied. It is only read with module graph pruning,
+	// where it is the build list.
+	required map[string]string
+
 	// sum maps each module path to the highest version go.sum lists
 	// for it, leaving out versions go.mod excludes. Without module
 	// graph pruning, go.sum lists the go.mod of every module version in
@@ -234,7 +241,10 @@ type goModuleVersions struct {
 // never uses, and which ones changes from run to run.
 //
 // With a pruned module graph, the main module's requirements are the
-// build list and every other module is dropped. Otherwise each module
+// build list and every other module is dropped. unpack links only some
+// of them to the root (the "// indirect" ones hang off the modules that
+// need them since unpack v0.4.0), so they are taken from the go.mod.
+// Each keeps the version the go.mod requires. Otherwise each module
 // path keeps the version go.sum selects, falling back to its highest
 // version in the graph for paths go.sum does not list.
 //
@@ -307,7 +317,9 @@ func pickGoModuleVersions(
 	nl *sbom.NodeList, roots map[string]struct{}, modules, selected map[string]*sbom.Node, versions goModuleVersions,
 ) {
 	candidates := slices.Collect(maps.Values(modules))
+	want := versions.sum
 	if versions.pruned {
+		want = versions.required
 		candidates = nil
 		for _, edge := range nl.GetEdges() {
 			if _, ok := roots[edge.GetFrom()]; !ok {
@@ -317,6 +329,11 @@ func pickGoModuleVersions(
 				if node, ok := modules[id]; ok {
 					candidates = append(candidates, node)
 				}
+			}
+		}
+		for _, node := range modules {
+			if _, ok := versions.required[node.GetName()]; ok {
+				candidates = append(candidates, node)
 			}
 		}
 	}
@@ -329,13 +346,13 @@ func pickGoModuleVersions(
 		if _, isRoot := roots[current.GetId()]; isRoot {
 			continue
 		}
-		if sumVersion, ok := versions.sum[node.GetName()]; ok && !versions.pruned {
-			// The node carrying the version go.sum selects wins
-			// outright.
-			if current.GetVersion() == sumVersion {
+		if version, ok := want[node.GetName()]; ok {
+			// The node carrying the version go.sum selects, or the
+			// go.mod requires, wins outright.
+			if current.GetVersion() == version {
 				continue
 			}
-			if node.GetVersion() == sumVersion {
+			if node.GetVersion() == version {
 				selected[node.GetName()] = node
 				continue
 			}
@@ -387,6 +404,7 @@ func readGoModuleVersions(dir string) goModuleVersions {
 		excluded[exclude.Mod.String()] = struct{}{}
 	}
 	if versions.pruned {
+		versions.required = requiredGoModules(file, excluded)
 		return versions
 	}
 
@@ -412,6 +430,38 @@ func readGoModuleVersions(dir string) goModuleVersions {
 		}
 	}
 	return versions
+}
+
+// requiredGoModules maps the module paths file requires to their
+// versions, leaving out the excluded requirements and applying the
+// replace directives that point at another module (a version-specific
+// one first), which is how unpack names the modules of the graph. Like
+// the go command, it matches exclusions against the requirement as
+// written, before the replacement. A directory replacement keeps the
+// required path and version.
+func requiredGoModules(file *modfile.File, excluded map[string]struct{}) map[string]string {
+	replaces := map[string]module.Version{}
+	for _, r := range file.Replace {
+		if r.New.Version == "" {
+			continue
+		}
+		replaces[r.Old.String()] = r.New
+	}
+
+	required := map[string]string{}
+	for _, req := range file.Require {
+		mod := req.Mod
+		if _, ok := excluded[mod.String()]; ok {
+			continue
+		}
+		if r, ok := replaces[mod.String()]; ok {
+			mod = r
+		} else if r, ok := replaces[mod.Path]; ok {
+			mod = r
+		}
+		required[mod.Path] = mod.Version
+	}
+	return required
 }
 
 // newerModuleVersion reports whether module version a sorts above b

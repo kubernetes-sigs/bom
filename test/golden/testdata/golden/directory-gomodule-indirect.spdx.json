@@ -1,0 +1,250 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "creationInfo": {
+    "created": "2026-01-01T00:00:00Z",
+    "creators": [
+      "Tool: bom-golden-fixture"
+    ],
+    "licenseListVersion": "3.28"
+  },
+  "dataLicense": "CC0-1.0",
+  "documentDescribes": [
+    "SPDXRef-Package-example.com-bom-golden-indirect"
+  ],
+  "documentNamespace": "https://sbom.k8s.io/golden/directory-gomodule-indirect",
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-example.com-bom-golden-indirect-LICENSE",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "92170cdc034b2ff819323ff670d3b7266c8bffcd"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        },
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "389080b6132d3eaae780648d6998390d8cc71908561bce09578e27c542aa1a9f3122e01f640c5b01bee73004c23aa4e9f2066fe5ee0ca2072c2420578b28d71f"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "fileName": "LICENSE",
+      "fileTypes": [
+        "DOCUMENTATION",
+        "TEXT"
+      ],
+      "licenseConcluded": "Apache-2.0",
+      "licenseInfoInFiles": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-example.com-bom-golden-indirect-README.md",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "bbe1edb957f4e2900bc6573c2ea335ed0b4dc6b3"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "240d36093bffbf5e0fd0e849227770571fa08825f69704745c612db7ac3d92d8"
+        },
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "61fc556b4805d9b2a10b06345f981bae2f1d2b5f541804e127eac5a2c982f22a66e351f268e9582107eaf788a68b440834474337b9f2546dd294f2bb09c78c2d"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "fileName": "README.md",
+      "fileTypes": [
+        "DOCUMENTATION",
+        "TEXT"
+      ],
+      "licenseConcluded": "Apache-2.0",
+      "licenseInfoInFiles": [
+        "NONE"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-example.com-bom-golden-indirect-go.mod",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "0861f119599ecabf4808d7a5015cf87ae50082a7"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b9b0a42d956792cb6dcbb221c75935e0d9f483f823d8cee116d65b99490947f3"
+        },
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "211c9f63f9755d8f4a3bbab537dcaeff9eb3f47353e0689c5cff751009577b021c644776cf3b83330d6d4392b0d55ad03c1c5ffaddd357ff9f65a36d45a90977"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "fileName": "go.mod",
+      "fileTypes": [
+        "OTHER"
+      ],
+      "licenseConcluded": "Apache-2.0",
+      "licenseInfoInFiles": [
+        "NONE"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-example.com-bom-golden-indirect-main.go",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "189ec3717c06221ea42f0b905f2a228546f9d3fb"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1b73bfc07613aefa742bababbf7724da3a214cd476fc5310b3dad1a674896a12"
+        },
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "a7103a5f081a523bd3709b85fda7ab2be3cdf43177d3ffc2238ae7e002dd3e57379f22e4c32945a60952b44a145f6b463ba4519ecbf6c20a89a05efa9be7c8e8"
+        }
+      ],
+      "copyrightText": "NOASSERTION",
+      "fileName": "main.go",
+      "fileTypes": [
+        "SOURCE"
+      ],
+      "licenseConcluded": "Apache-2.0",
+      "licenseInfoInFiles": [
+        "NONE"
+      ]
+    }
+  ],
+  "name": "bom-golden-directory-gomodule-indirect",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-example.com-bom-golden-indirect",
+      "checksums": [],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:golang/example.com/bom-golden-indirect",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": true,
+      "hasFiles": [
+        "SPDXRef-File-example.com-bom-golden-indirect-LICENSE",
+        "SPDXRef-File-example.com-bom-golden-indirect-README.md",
+        "SPDXRef-File-example.com-bom-golden-indirect-go.mod",
+        "SPDXRef-File-example.com-bom-golden-indirect-main.go"
+      ],
+      "licenseConcluded": "Apache-2.0",
+      "licenseInfoFromFiles": [
+        "Apache-2.0"
+      ],
+      "name": "example.com/bom-golden-indirect",
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "b964f53b91594133c21ae49d4415bd58d804f58d"
+      },
+      "versionInfo": ""
+    },
+    {
+      "SPDXID": "SPDXRef-Package-example.com-dep-v0.1.0",
+      "checksums": [],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://proxy.golang.org/example.com/dep/@v/v0.1.0.zip",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:golang/example.com/dep@v0.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "name": "example.com/dep",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "v0.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-example.com-indirect-v0.2.0",
+      "checksums": [],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://proxy.golang.org/example.com/indirect/@v/v0.2.0.zip",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:golang/example.com/indirect@v0.2.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "name": "example.com/indirect",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "v0.2.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-stdlib-1.21",
+      "checksums": [],
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:golang/stdlib@1.21",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseDeclared": "BSD-3-Clause",
+      "name": "stdlib",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.21"
+    }
+  ],
+  "relationships": [
+    {
+      "relatedSpdxElement": "SPDXRef-File-example.com-bom-golden-indirect-LICENSE",
+      "relationshipType": "CONTAINS",
+      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-File-example.com-bom-golden-indirect-README.md",
+      "relationshipType": "CONTAINS",
+      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-File-example.com-bom-golden-indirect-go.mod",
+      "relationshipType": "CONTAINS",
+      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-File-example.com-bom-golden-indirect-main.go",
+      "relationshipType": "CONTAINS",
+      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-example.com-dep-v0.1.0",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-example.com-indirect-v0.2.0",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-example.com-indirect-v0.2.0",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-example.com-dep-v0.1.0"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-stdlib-1.21",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
+    }
+  ],
+  "spdxVersion": "SPDX-2.3"
+}

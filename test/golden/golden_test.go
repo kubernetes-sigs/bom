@@ -91,6 +91,26 @@ func TestGoldenGenerate(t *testing.T) {
 			},
 		},
 		{
+			// A directory holding a Go module whose dependency
+			// requires another module, listed "// indirect" in the
+			// go.mod. Scanned offline, with the dependency go.mod
+			// files read from a module cache in testdata, so the
+			// indirect module hangs off the dependency rather than
+			// off the root, and must still be listed.
+			name: "directory-gomodule-indirect",
+			slow: true,
+			genopts: func(t *testing.T) *spdx.DocGenerateOptions {
+				cache, err := filepath.Abs(filepath.Join("testdata", "gomodcache"))
+				require.NoError(t, err)
+				t.Setenv("GOMODCACHE", cache)
+				return &spdx.DocGenerateOptions{
+					Directories:      []string{filepath.Join("testdata", "gomodule-indirect")},
+					ProcessGoModules: true,
+					Offline:          true,
+				}
+			},
+		},
+		{
 			// A synthetic docker archive with a single Debian layer.
 			// Exercises the image tarball scanner, the dpkg OS package
 			// scanner and the normalization of the licenses Debian

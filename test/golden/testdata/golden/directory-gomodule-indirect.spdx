@@ -1,0 +1,105 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: bom-golden-directory-gomodule-indirect
+DocumentNamespace: https://sbom.k8s.io/golden/directory-gomodule-indirect
+Creator: Person: Kubernetes Release Managers (release-managers@kubernetes.io)
+Creator: Organization: Kubernetes Release Engineering
+Creator: Tool: bom-golden-fixture
+LicenseListVersion: 3.28
+Created: 2026-01-01T00:00:00Z
+
+FileName: LICENSE
+SPDXID: SPDXRef-File-example.com-bom-golden-indirect-LICENSE
+FileChecksum: SHA1: 92170cdc034b2ff819323ff670d3b7266c8bffcd
+FileChecksum: SHA256: b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1
+FileChecksum: SHA512: 389080b6132d3eaae780648d6998390d8cc71908561bce09578e27c542aa1a9f3122e01f640c5b01bee73004c23aa4e9f2066fe5ee0ca2072c2420578b28d71f
+FileType: TEXT
+FileType: DOCUMENTATION
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: Apache-2.0
+FileCopyrightText: NOASSERTION
+
+FileName: README.md
+SPDXID: SPDXRef-File-example.com-bom-golden-indirect-README.md
+FileChecksum: SHA1: bbe1edb957f4e2900bc6573c2ea335ed0b4dc6b3
+FileChecksum: SHA256: 240d36093bffbf5e0fd0e849227770571fa08825f69704745c612db7ac3d92d8
+FileChecksum: SHA512: 61fc556b4805d9b2a10b06345f981bae2f1d2b5f541804e127eac5a2c982f22a66e351f268e9582107eaf788a68b440834474337b9f2546dd294f2bb09c78c2d
+FileType: TEXT
+FileType: DOCUMENTATION
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: NONE
+FileCopyrightText: NOASSERTION
+
+FileName: go.mod
+SPDXID: SPDXRef-File-example.com-bom-golden-indirect-go.mod
+FileChecksum: SHA1: 0861f119599ecabf4808d7a5015cf87ae50082a7
+FileChecksum: SHA256: b9b0a42d956792cb6dcbb221c75935e0d9f483f823d8cee116d65b99490947f3
+FileChecksum: SHA512: 211c9f63f9755d8f4a3bbab537dcaeff9eb3f47353e0689c5cff751009577b021c644776cf3b83330d6d4392b0d55ad03c1c5ffaddd357ff9f65a36d45a90977
+FileType: OTHER
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: NONE
+FileCopyrightText: NOASSERTION
+
+FileName: main.go
+SPDXID: SPDXRef-File-example.com-bom-golden-indirect-main.go
+FileChecksum: SHA1: 189ec3717c06221ea42f0b905f2a228546f9d3fb
+FileChecksum: SHA256: 1b73bfc07613aefa742bababbf7724da3a214cd476fc5310b3dad1a674896a12
+FileChecksum: SHA512: a7103a5f081a523bd3709b85fda7ab2be3cdf43177d3ffc2238ae7e002dd3e57379f22e4c32945a60952b44a145f6b463ba4519ecbf6c20a89a05efa9be7c8e8
+FileType: SOURCE
+LicenseConcluded: Apache-2.0
+LicenseInfoInFile: NONE
+FileCopyrightText: NOASSERTION
+
+PackageName: example.com/bom-golden-indirect
+SPDXID: SPDXRef-Package-example.com-bom-golden-indirect
+PackageDownloadLocation: NONE
+FilesAnalyzed: true
+PackageVerificationCode: b964f53b91594133c21ae49d4415bd58d804f58d
+PackageLicenseConcluded: Apache-2.0
+ExternalRef: PACKAGE-MANAGER purl pkg:golang/example.com/bom-golden-indirect
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+
+PackageName: example.com/dep
+SPDXID: SPDXRef-Package-example.com-dep-v0.1.0
+PackageDownloadLocation: https://proxy.golang.org/example.com/dep/@v/v0.1.0.zip
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageVersion: v0.1.0
+PrimaryPackagePurpose: LIBRARY
+ExternalRef: PACKAGE-MANAGER purl pkg:golang/example.com/dep@v0.1.0
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+
+PackageName: example.com/indirect
+SPDXID: SPDXRef-Package-example.com-indirect-v0.2.0
+PackageDownloadLocation: https://proxy.golang.org/example.com/indirect/@v/v0.2.0.zip
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageVersion: v0.2.0
+PrimaryPackagePurpose: LIBRARY
+ExternalRef: PACKAGE-MANAGER purl pkg:golang/example.com/indirect@v0.2.0
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+
+PackageName: stdlib
+SPDXID: SPDXRef-Package-stdlib-1.21
+PackageDownloadLocation: NONE
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageVersion: 1.21
+PrimaryPackagePurpose: LIBRARY
+ExternalRef: PACKAGE-MANAGER purl pkg:golang/stdlib@1.21
+PackageLicenseDeclared: BSD-3-Clause
+PackageCopyrightText: NOASSERTION
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-example.com-bom-golden-indirect
+Relationship: SPDXRef-Package-example.com-bom-golden-indirect CONTAINS SPDXRef-File-example.com-bom-golden-indirect-LICENSE
+Relationship: SPDXRef-Package-example.com-bom-golden-indirect CONTAINS SPDXRef-File-example.com-bom-golden-indirect-README.md
+Relationship: SPDXRef-Package-example.com-bom-golden-indirect CONTAINS SPDXRef-File-example.com-bom-golden-indirect-go.mod
+Relationship: SPDXRef-Package-example.com-bom-golden-indirect CONTAINS SPDXRef-File-example.com-bom-golden-indirect-main.go
+Relationship: SPDXRef-Package-example.com-bom-golden-indirect DEPENDS_ON SPDXRef-Package-example.com-dep-v0.1.0
+Relationship: SPDXRef-Package-example.com-bom-golden-indirect DEPENDS_ON SPDXRef-Package-example.com-indirect-v0.2.0
+Relationship: SPDXRef-Package-example.com-bom-golden-indirect DEPENDS_ON SPDXRef-Package-stdlib-1.21
+Relationship: SPDXRef-Package-example.com-dep-v0.1.0 DEPENDS_ON SPDXRef-Package-example.com-indirect-v0.2.0
