@@ -266,6 +266,42 @@ func TestSelectGoModuleVersionsPruned(t *testing.T) {
 	}, edgeTargets(nl))
 }
 
+// TestSelectGoModuleVersionsPrunedIndirect pins that the modules a
+// pruned go.mod requires "// indirect" stay in the build list when
+// unpack links them only from the modules that need them, at the
+// version the go.mod requires, while modules it does not require go.
+func TestSelectGoModuleVersionsPrunedIndirect(t *testing.T) {
+	app := goModNode("example.com/app", "")
+	dep := goModNode("example.com/dep", "v0.5.0")
+	indirect := goModNode("example.com/indirect", "v1.1.0")
+	indirectOther := goModNode("example.com/indirect", "v1.0.0")
+	deep := goModNode("example.com/deep", "v0.2.0")
+	unrequired := goModNode("example.com/unrequired", "v0.1.0")
+	nl := &sbom.NodeList{
+		Nodes: []*sbom.Node{app, dep, indirect, indirectOther, deep, unrequired},
+		Edges: []*sbom.Edge{
+			{Type: sbom.Edge_dependsOn, From: app.GetId(), To: []string{dep.GetId()}},
+			{Type: sbom.Edge_dependsOn, From: dep.GetId(), To: []string{indirectOther.GetId(), unrequired.GetId()}},
+			{Type: sbom.Edge_dependsOn, From: indirectOther.GetId(), To: []string{deep.GetId()}},
+			{Type: sbom.Edge_dependsOn, From: indirect.GetId(), To: []string{deep.GetId()}},
+		},
+		RootElements: []string{app.GetId()},
+	}
+
+	selectGoModuleVersions(nl, goModuleVersions{pruned: true, required: map[string]string{
+		"example.com/dep":      "v0.5.0",
+		"example.com/indirect": "v1.1.0",
+		"example.com/deep":     "v0.2.0",
+	}})
+
+	require.ElementsMatch(t, []string{app.GetId(), dep.GetId(), indirect.GetId(), deep.GetId()}, nodeIDs(nl))
+	require.Equal(t, map[string][]string{
+		app.GetId():      {dep.GetId()},
+		dep.GetId():      {indirect.GetId()},
+		indirect.GetId(): {deep.GetId()},
+	}, edgeTargets(nl))
+}
+
 // TestSelectGoModuleVersionsSum pins that without module graph
 // pruning go.sum decides the version: its node wins over higher ones,
 // and a node stands in for it when unpack created none.
@@ -366,8 +402,41 @@ not a line
 			}},
 		},
 		"no go.sum": {goMod: "module example.com/app\n\ngo 1.16\n", want: goModuleVersions{}},
-		"go 1.17":   {goMod: "module example.com/app\n\ngo 1.17\n", sum: true, want: goModuleVersions{pruned: true}},
-		"go 1.26.0": {goMod: "module example.com/app\n\ngo 1.26.0\n", want: goModuleVersions{pruned: true}},
+		"go 1.17": {
+			goMod: "module example.com/app\n\ngo 1.17\n", sum: true,
+			want: goModuleVersions{pruned: true, required: map[string]string{}},
+		},
+		"go 1.26.0": {
+			goMod: "module example.com/app\n\ngo 1.26.0\n\n" +
+				"require (\n" +
+				"\texample.com/lib v1.2.0\n" +
+				"\texample.com/dep v0.1.0 // indirect\n" +
+				"\texample.com/forked v1.0.0 // indirect\n" +
+				"\texample.com/pinned v1.0.0 // indirect\n" +
+				"\texample.com/local v0.0.0\n" +
+				"\texample.com/gone v0.3.0 // indirect\n" +
+				"\texample.com/swapped v1.0.0 // indirect\n" +
+				"\texample.com/kept v1.0.0 // indirect\n" +
+				")\n\n" +
+				"replace example.com/forked => example.com/fork v1.0.1\n\n" +
+				"replace example.com/pinned v1.0.0 => example.com/pinned v1.0.2\n\n" +
+				"replace example.com/pinned v0.9.0 => example.com/pinned v0.9.1\n\n" +
+				"replace example.com/local => ./local\n\n" +
+				"replace example.com/swapped v1.0.0 => example.com/swapped v1.0.1\n\n" +
+				"replace example.com/kept v1.0.0 => example.com/kept v1.0.1\n\n" +
+				"exclude example.com/gone v0.3.0\n\n" +
+				// Exclusions match the requirement, not its replacement.
+				"exclude example.com/swapped v1.0.0\n\n" +
+				"exclude example.com/kept v1.0.1\n",
+			want: goModuleVersions{pruned: true, required: map[string]string{
+				"example.com/lib":    "v1.2.0",
+				"example.com/dep":    "v0.1.0",
+				"example.com/fork":   "v1.0.1",
+				"example.com/pinned": "v1.0.2",
+				"example.com/local":  "v0.0.0",
+				"example.com/kept":   "v1.0.1",
+			}},
+		},
 		"no go directive": {
 			goMod: "module example.com/app\n",
 			sum:   true,
