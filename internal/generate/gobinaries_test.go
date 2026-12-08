@@ -220,6 +220,8 @@ func TestFilesGoBinaryTagValue(t *testing.T) {
 	require.Equal(t, "stdlib", names[2])
 }
 
+// TestImageArchivesGoBinary scans an image with a Go binary installed
+// where application binaries go, outside the system directories.
 func TestImageArchivesGoBinary(t *testing.T) {
 	data, err := os.ReadFile(buildGoBinary(t))
 	require.NoError(t, err)
@@ -237,7 +239,7 @@ func TestImageArchivesGoBinary(t *testing.T) {
 	}{
 		{"etc/os-release", 0o644, osRelease},
 		{"var/lib/dpkg/status", 0o644, dpkgStatus},
-		{"usr/bin/app", 0o755, data},
+		{"usr/local/bin/app", 0o755, data},
 	} {
 		require.NoError(t, tw.WriteHeader(&tar.Header{
 			Name: entry.name, Mode: entry.mode, Size: int64(len(entry.content)),
@@ -246,7 +248,7 @@ func TestImageArchivesGoBinary(t *testing.T) {
 		require.NoError(t, err)
 	}
 	require.NoError(t, tw.WriteHeader(&tar.Header{
-		Name: "app", Typeflag: tar.TypeSymlink, Linkname: "usr/bin/app",
+		Name: "app", Typeflag: tar.TypeSymlink, Linkname: "usr/local/bin/app",
 	}))
 	require.NoError(t, tw.Close())
 	layerData := buf.Bytes()
@@ -280,8 +282,17 @@ func TestImageArchivesGoBinary(t *testing.T) {
 	}
 	require.ElementsMatch(t, []string{"base-files", "libssl3", "example.com/app"}, names,
 		"OS packages and the go binary, the symlink is not reported again")
-	requireGoBinary(t, nl, app, "/usr/bin/app")
+	requireGoBinary(t, nl, app, "/usr/local/bin/app")
 	sum := sha256.Sum256(data)
 	require.Equal(t, hex.EncodeToString(sum[:]), app.GetHashes()[int32(sbom.HashAlgorithm_SHA256)],
 		"the package carries the binary's checksum")
+	for _, node := range nl.GetNodes() {
+		require.NotEqual(t, sbom.Node_FILE, node.GetType(), "file %s is reported", node.GetName())
+	}
+
+	// SPDX 2 needs a SHA-1 on every file of a package.
+	ldoc, err := spdx.FromProtobom(doc)
+	require.NoError(t, err)
+	_, err = (&serialize.TagValue{}).Serialize(ldoc)
+	require.NoError(t, err)
 }

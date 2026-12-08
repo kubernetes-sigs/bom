@@ -94,6 +94,11 @@ func imageNodeList(ctx context.Context, subject *image.Reference) (*sbom.NodeLis
 	// each layer is recorded as a digest-carrying node under the
 	// image, with no packages of its own.
 	unpacker.Options.RecordLayers = true
+	// bom reads the Go binaries itself (registerGoBinaryDecomposer).
+	// unpack's own artifact scan would report them again, as files
+	// carrying only a SHA-256, while SPDX 2 needs a SHA-1 on every
+	// file of a package.
+	unpacker.Options.SkipArtifacts = true
 
 	lists, err := unpacker.Extract(ctx, subject)
 	if err != nil {
