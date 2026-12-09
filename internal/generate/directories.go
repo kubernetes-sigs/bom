@@ -115,9 +115,11 @@ func treeNodeList(ctx context.Context, dir, fallbackName string, opts *Options) 
 	}
 	// The directory license concluded from the file scan lands on the
 	// package node, as the legacy generator recorded it. Its declared
-	// license stays unset: the legacy generator never asserted one.
-	if tag := concludeLicenses(files); tag != "" {
-		if root := nl.GetNodeByID(rootID); root != nil {
+	// license stays unset: the legacy generator never asserted one, so
+	// the one unpack reads from the codebase's license file is dropped.
+	if root := nl.GetNodeByID(rootID); root != nil {
+		root.Licenses = nil
+		if tag := concludeLicenses(files); tag != "" {
 			root.LicenseConcluded = tag
 		}
 	}
