@@ -521,15 +521,55 @@ func indexFiles(dir, prefix string, opts *Options) (*sbom.NodeList, error) {
 	slices.SortFunc(nodes, func(a, b *sbom.Node) int {
 		return strings.Compare(a.GetName(), b.GetName())
 	})
+	ids := uniqueFileIDs(nodes, prefix)
 	roots := make([]string, 0, len(nodes))
-	for _, node := range nodes {
-		node.Id = elementID("File", prefix+"-"+node.GetName())
+	for i, node := range nodes {
+		node.Id = ids[i]
 		node.FileTypes = fileTypes(os.DirFS(dir), node.GetName())
 		node.PrimaryPurpose = filePurposes(node.GetFileTypes())
 		roots = append(roots, node.GetId())
 	}
 	nl.RootElements = roots
 	return nl, nil
+}
+
+// uniqueFileIDs returns the identifier of each of the file nodes, in
+// order. An identifier is derived from the file name by a sanitization
+// that is not injective: a path separator and a dash both become a dash
+// (d/x.txt and d-x.txt), and a literal C32 reads like an encoded space.
+// Files that would share an identifier would merge into one node, losing
+// the other file from the package it belongs to. The first of them, in
+// the order of the nodes, keeps the identifier and the others get the
+// first free numeric suffix, as the legacy generator did. The files that
+// do not collide keep their identifier, so a suffix never takes one that
+// another file derives.
+func uniqueFileIDs(nodes []*sbom.Node, prefix string) []string {
+	derived := make([]string, len(nodes))
+	taken := make(map[string]struct{}, len(nodes))
+	for i, node := range nodes {
+		derived[i] = elementID("File", prefix+"-"+node.GetName())
+		taken[derived[i]] = struct{}{}
+	}
+
+	ids := make([]string, len(nodes))
+	used := make(map[string]struct{}, len(nodes))
+	for i, id := range derived {
+		if _, ok := used[id]; ok {
+			for n := 1; ; n++ {
+				candidate := fmt.Sprintf("%s-%04d", id, n)
+				_, derivedByAFile := taken[candidate]
+				_, usedByAFile := used[candidate]
+				if !derivedByAFile && !usedByAFile {
+					id = candidate
+					break
+				}
+			}
+			logrus.Infof("Element name changed from %s to %s to ensure it is unique", derived[i], id)
+		}
+		ids[i] = id
+		used[id] = struct{}{}
+	}
+	return ids
 }
 
 // stripGoDirhashes removes the SHA256 entries the golang decomposer
