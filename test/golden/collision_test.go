@@ -46,19 +46,19 @@ func TestGenerateCollidingFileIDs(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := filepath.Join(t.TempDir(), "proj")
-			sums := []string{}
+			sums := make([]string, 0, len(files))
 			for _, file := range files {
 				path := filepath.Join(dir, filepath.FromSlash(file))
 				content := []byte("content of " + file + "\n")
 				require.NoError(t, os.MkdirAll(filepath.Dir(path), os.FileMode(0o755)))
 				require.NoError(t, os.WriteFile(path, content, os.FileMode(0o644)))
-				sum := sha1.Sum(content)
+				sum := sha1.Sum(content) //nolint:gosec // SPDX file checksum
 				sums = append(sums, hex.EncodeToString(sum[:]))
 			}
 			// The verification code is the SHA1 of the sorted file
 			// SHA1s, joined: computed here without bom.
 			slices.Sort(sums)
-			code := sha1.Sum([]byte(strings.Join(sums, "")))
+			code := sha1.Sum([]byte(strings.Join(sums, ""))) //nolint:gosec // SPDX verification code
 
 			doc, err := spdx.NewDocBuilder().Generate(&spdx.DocGenerateOptions{
 				Directories:        []string{dir},
@@ -93,8 +93,8 @@ func TestGenerateCollidingFileIDs(t *testing.T) {
 
 			// Every file has an identifier of its own...
 			require.Len(t, parsed.Files, len(files))
-			fileIDs := []string{}
-			names := []string{}
+			fileIDs := make([]string, 0, len(parsed.Files))
+			names := make([]string, 0, len(parsed.Files))
 			for _, f := range parsed.Files {
 				require.NotContains(t, fileIDs, f.ID, "identifier %s is not unique", f.ID)
 				fileIDs = append(fileIDs, f.ID)
