@@ -370,3 +370,88 @@ func TestDirectoriesNoDependencies(t *testing.T) {
 		}
 	}
 }
+
+// TestDirectoriesCollidingFileIDs checks that files whose identifiers
+// would be the same once sanitized keep their own nodes, each related to
+// the package. The sanitization is not injective: a path separator and a
+// dash both become a dash, and a literal "C32" reads like an encoded
+// space.
+func TestDirectoriesCollidingFileIDs(t *testing.T) {
+	for name, files := range map[string][]string{
+		"separator and dash": {"d/x.txt", "d-x.txt"},
+		"encoded space":      {"a b.txt", "aC32b.txt"},
+		"three way":          {"d/x.txt", "d-x.txt", "d:x.txt"},
+		"suffix in a name":   {"d/x.txt", "d-x.txt", "d-x.txt-0001"},
+		"alongside others":   {"README", "d/x.txt", "d-x.txt", "e/f.txt"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := filepath.Join(t.TempDir(), "proj")
+			for _, file := range files {
+				path := filepath.Join(dir, filepath.FromSlash(file))
+				require.NoError(t, os.MkdirAll(filepath.Dir(path), os.FileMode(0o755)))
+				require.NoError(t, os.WriteFile(path, []byte("content of "+file), os.FileMode(0o644)))
+			}
+
+			doc, err := generate.Document(t.Context(), &generate.Options{
+				Directories: []string{dir},
+				Offline:     true,
+			})
+			require.NoError(t, err)
+
+			nl := doc.GetNodeList()
+			require.Equal(t, []string{"Package-proj"}, nl.GetRootElements())
+			edge := nl.GetEdgeByType("Package-proj", sbom.Edge_contains)
+			require.NotNil(t, edge)
+
+			// Every file has a node of its own...
+			ids := map[string]struct{}{}
+			names := []string{}
+			for _, node := range nl.GetNodes() {
+				if node.GetType() != sbom.Node_FILE {
+					continue
+				}
+				_, dup := ids[node.GetId()]
+				require.False(t, dup, "identifier %q is not unique", node.GetId())
+				ids[node.GetId()] = struct{}{}
+				names = append(names, node.GetName())
+			}
+			require.ElementsMatch(t, files, names)
+
+			// ...and the package contains each of them.
+			require.Len(t, edge.GetTo(), len(files))
+			for id := range ids {
+				require.Contains(t, edge.GetTo(), id)
+			}
+			require.Len(t, nl.GetNodes(), len(files)+1)
+		})
+	}
+}
+
+// TestDirectoriesFileIDsAreStable checks that the files that do not
+// collide keep the identifiers they have always had, whatever collides
+// elsewhere in the tree.
+func TestDirectoriesFileIDsAreStable(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "proj")
+	for _, file := range []string{"a.txt", "b/c.txt", "d/x.txt", "d-x.txt"} {
+		path := filepath.Join(dir, filepath.FromSlash(file))
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), os.FileMode(0o755)))
+		require.NoError(t, os.WriteFile(path, []byte(file), os.FileMode(0o644)))
+	}
+
+	doc, err := generate.Document(t.Context(), &generate.Options{
+		Directories: []string{dir},
+		Offline:     true,
+	})
+	require.NoError(t, err)
+
+	ids := map[string]string{}
+	for _, node := range doc.GetNodeList().GetNodes() {
+		ids[node.GetName()] = node.GetId()
+	}
+	require.Equal(t, "File-proj-a.txt", ids["a.txt"])
+	require.Equal(t, "File-proj-b-c.txt", ids["b/c.txt"])
+	// The collision is settled by the order of the file names, so the
+	// same tree always names its files the same way.
+	require.Equal(t, "File-proj-d-x.txt", ids["d-x.txt"])
+	require.Equal(t, "File-proj-d-x.txt-0001", ids["d/x.txt"])
+}
