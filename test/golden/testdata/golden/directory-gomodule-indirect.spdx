@@ -65,6 +65,7 @@ PackageName: example.com/dep
 SPDXID: SPDXRef-Package-example.com-dep-v0.1.0
 PackageDownloadLocation: https://proxy.golang.org/example.com/dep/@v/v0.1.0.zip
 FilesAnalyzed: false
+PackageSupplier: Organization: example.com
 PackageLicenseConcluded: NOASSERTION
 PackageVersion: v0.1.0
 PrimaryPackagePurpose: LIBRARY
@@ -76,6 +77,7 @@ PackageName: example.com/indirect
 SPDXID: SPDXRef-Package-example.com-indirect-v0.2.0
 PackageDownloadLocation: https://proxy.golang.org/example.com/indirect/@v/v0.2.0.zip
 FilesAnalyzed: false
+PackageSupplier: Organization: example.com
 PackageLicenseConcluded: NOASSERTION
 PackageVersion: v0.2.0
 PrimaryPackagePurpose: LIBRARY
@@ -87,6 +89,7 @@ PackageName: stdlib
 SPDXID: SPDXRef-Package-stdlib-1.21
 PackageDownloadLocation: NONE
 FilesAnalyzed: false
+PackageSupplier: Organization: The Go Authors
 PackageLicenseConcluded: NOASSERTION
 PackageVersion: 1.21
 PrimaryPackagePurpose: LIBRARY
@@ -100,6 +103,5 @@ Relationship: SPDXRef-Package-example.com-bom-golden-indirect CONTAINS SPDXRef-F
 Relationship: SPDXRef-Package-example.com-bom-golden-indirect CONTAINS SPDXRef-File-example.com-bom-golden-indirect-go.mod
 Relationship: SPDXRef-Package-example.com-bom-golden-indirect CONTAINS SPDXRef-File-example.com-bom-golden-indirect-main.go
 Relationship: SPDXRef-Package-example.com-bom-golden-indirect DEPENDS_ON SPDXRef-Package-example.com-dep-v0.1.0
-Relationship: SPDXRef-Package-example.com-bom-golden-indirect DEPENDS_ON SPDXRef-Package-example.com-indirect-v0.2.0
 Relationship: SPDXRef-Package-example.com-bom-golden-indirect DEPENDS_ON SPDXRef-Package-stdlib-1.21
 Relationship: SPDXRef-Package-example.com-dep-v0.1.0 DEPENDS_ON SPDXRef-Package-example.com-indirect-v0.2.0

@@ -45,7 +45,7 @@ type YamlBOMConfiguration struct {
 	Creator   struct {
 		Person string `json:"person" yaml:"person"`
 		Tool   string `json:"tool"   yaml:"tool"`
-	} `json:"creator" yaml:"creator"`
+	} `json:"creator"       yaml:"creator"`
 	ExternalDocRefs []ExternalDocumentRef `json:"external-docs" yaml:"external-docs"`
 	// LegacyExternalDocRefs reads the Go field name bom v0.7 accepted
 	// by accident instead of the documented external-docs key.

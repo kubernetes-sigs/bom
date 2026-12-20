@@ -166,6 +166,7 @@
       "filesAnalyzed": false,
       "name": "example.com/dep",
       "primaryPackagePurpose": "LIBRARY",
+      "supplier": "Organization: example.com",
       "versionInfo": "v0.1.0"
     },
     {
@@ -183,6 +184,7 @@
       "filesAnalyzed": false,
       "name": "example.com/indirect",
       "primaryPackagePurpose": "LIBRARY",
+      "supplier": "Organization: example.com",
       "versionInfo": "v0.2.0"
     },
     {
@@ -201,6 +203,7 @@
       "licenseDeclared": "BSD-3-Clause",
       "name": "stdlib",
       "primaryPackagePurpose": "LIBRARY",
+      "supplier": "Organization: The Go Authors",
       "versionInfo": "1.21"
     }
   ],
@@ -227,11 +230,6 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-example.com-dep-v0.1.0",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-example.com-indirect-v0.2.0",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-example.com-bom-golden-indirect"
     },
